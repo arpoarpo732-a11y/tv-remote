@@ -1,0 +1,21 @@
+name: Build APK
+on:
+  workflow_dispatch:
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - run: flutter create tv_remote
+      - run: cp main.dart tv_remote/lib/main.dart
+      - run: rm -rf tv_remote/test
+      - run: sed -i 's|<application|<uses-permission android:name="android.permission.INTERNET"/>\n    <application|' tv_remote/android/app/src/main/AndroidManifest.xml
+      - run: flutter pub add shared_preferences && flutter build apk --release
+        working-directory: tv_remote
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tv-remote-apk
+          path: tv_remote/build/app/outputs/flutter-apk/app-release.apk
